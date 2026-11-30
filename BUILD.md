@@ -69,6 +69,33 @@ feature) in `IMG/DNKBALL.IMG` has its anchor Y at 68 here, while the released RO
 default `build.sh` restores 33 in the generated `MISCIMG.TBL`. `RELEASE_FIXUPS=0 tools/build.sh`
 keeps the art exactly as committed. That build differs from the release by that one byte.
 
+## Widescreen build
+
+```sh
+WIDESCREEN=1 tools/build.sh build-wide
+```
+
+The game draws into 512-pixel-wide video pages but shows only the middle 400 columns
+(`DISPLAY.EQU`: `SCRNXP` = 56 pixels of padding each side). The widescreen build makes the game
+draw the whole page, so a widened display can show it:
+
+- `DISPLAY.EQU`: the screen window `SCRNST`/`SCRNEND` becomes `[0,-56]`-`[254,456]` instead of
+  `[0,-32]`-`[254,432]`. The display list clips every object against this window, and the
+  background code uses it to choose which tiles to draw. The blitter's own clip is already
+  the full 512 width.
+- `WRESTLE2.ASM`: the getup ("RECOVER") meters park off screen and slide in 56 pixels further
+  out (`OFFSCR_X` 221 -> 277, `ONSCR_X` 173 -> 229). Otherwise the wider view shows them parked
+  at the edges.
+
+Compared with rev 1.30, only 18 bytes of the program ROMs change, and the graphics are
+identical. On the original monitor's pixel shape the full 512 columns are about 1.71:1, close
+to 16:9. The real board only displays 400 columns, so this build needs an emulator that shows the
+whole page. [NBA JAM Recompiled](https://github.com/Replica-/NBA-JAM---Recompiled) does that as
+"WWF WrestleMania Widescreen": it applies the 18 bytes to your own rev 1.30 ROMs and shows the
+full width while a match is on, keeping the other screens 4:3.
+
+The normal build (`WIDESCREEN` unset) is unchanged and still byte-identical to the release.
+
 ### Notes
 
 - `IMG/RAZOR.IRW`, `SHAWN.IRW`, `TAKER.IRW` and `YOKO.IRW` in the repo are stale dumps.

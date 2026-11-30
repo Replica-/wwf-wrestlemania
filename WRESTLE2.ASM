@@ -939,8 +939,15 @@ rollthru_top_anims
 GETUP_SIZE	equ	80 ;102	;174	;99
 MAX_TIME	equ	6*TSEC
 INV_MULT	equ	256*GETUP_SIZE/MAX_TIME
+	.if	WIDESCREEN
+; widescreen: the screen is 56 pixels wider each side, so the getup meters park
+; and slide in 56 pixels further out (off screen / at the new screen edges)
+ONSCR_X		equ	173+56
+OFFSCR_X	equ	221+56
+	.else
 ONSCR_X		equ	173
 OFFSCR_X	equ	221
+	.endif
 
 	STRUCTPD
 	LONG	IPTR_FRAME

@@ -39,8 +39,15 @@
 *CONSTANTS
 
 SCRNXP		equ	56		;Left X padding in bitmap
+	.if	WIDESCREEN
+; Widescreen build (tools/build.sh with WIDESCREEN=1): draw the whole 512 pixel
+; page (56 padding + 400 + 56) so a widened display can show it all.
+SCRNST		equ	[0,-56]		;Top left of screen
+SCRNEND 	equ	[254,456]	;Bottom right of screen
+	.else
 SCRNST		equ	[0,-32]		;Top left of screen
 SCRNEND 	equ	[254,432]	;Bottom right of screen
+	.endif
 SCRNMID		equ	[128,200]	;Midpoint of screen
 PAGE1YO		equ	256		;2nd page Y offset
 TSEC		equ	53		;Ticks per second

@@ -4,6 +4,9 @@
 #
 #  Usage (from the repository root, on Linux or in WSL):
 #      tools/build.sh [output_dir]          (default: build/)
+#      WIDESCREEN=1 tools/build.sh build-wide
+#          widescreen variant: the game draws its whole 512 pixel page instead of
+#          the middle 400 (DISPLAY.EQU SCRNST/SCRNEND). Only the program ROMs change.
 #
 #  Needs bash, git, gcc, make and python3. On first run it fetches and builds:
 #    - emu2 (github.com/dmsc/emu2) with tools/emu2-ems.patch, to run LOAD2.EXE
@@ -83,7 +86,7 @@ done
 
 # --- 3. assemble + link -------------------------------------------------------
 echo "== gspasm (assemble + link WRESTLE.CMD)"
-( cd "$SRC" && python3 "$TOOLS/gspasm/gspasm.py" . WRESTLE.CMD "$OUT/wwf" )
+( cd "$SRC" && python3 "$TOOLS/gspasm/gspasm.py" . WRESTLE.CMD "$OUT/wwf" -D "WIDESCREEN=${WIDESCREEN:-0}" )
 strings -n 20 <(python3 - "$OUT/wwf.lo" "$OUT/wwf.hi" <<'EOF'
 import sys
 a = open(sys.argv[1], 'rb').read(); b = open(sys.argv[2], 'rb').read()
